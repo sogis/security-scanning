@@ -1,0 +1,7 @@
+{
+  "images": [
+    { "ref": "sogis/avgbs2mtab:latest", "repo": "sogis/avgbs2mtab", "lang": "html" },
+    { "ref": "sogis/usabilityhub:1.0.45", "repo": "sogis/sogis-usability-hub", "lang": "java" },
+    { "ref": "sogis/standortkarte:2.0.26",   "repo": "sogis/gwt-standortkarte",   "lang": "java" }
+  ]
+}

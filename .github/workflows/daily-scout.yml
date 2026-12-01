@@ -1,0 +1,47 @@
+name: daily-scout
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      images: ${{ steps.read.outputs.images }}
+    steps:
+      - uses: actions/checkout@REPLACE_WITH_SHA # v4
+        with:
+          persist-credentials: false
+      - id: read
+        run: echo "images=$(jq -c '.images' images.json)" >> "$GITHUB_OUTPUT"
+
+  scout:
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJson(needs.inventory.outputs.images) }}
+    steps:
+      - uses: docker/login-action@REPLACE_WITH_SHA # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_RO_TOKEN }}
+
+      # CVEs (nur HIGH/CRITICAL mit Fix) + Empfehlungen für ein besseres Base Image.
+      # exit-code=true lässt den Job rot werden -> GitHub-Mail an den Workflow-Besitzer.
+      - uses: docker/scout-action@REPLACE_WITH_SHA # v1
+        with:
+          command: cves,recommendations
+          image: registry://${{ matrix.image.ref }}
+          only-severities: critical,high
+          only-fixed: true
+          exit-code: true
+          summary: true
