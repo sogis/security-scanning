@@ -32,8 +32,8 @@ jobs:
     steps:
       - uses: docker/login-action@REPLACE_WITH_SHA # v3
         with:
-          username: ${{ secrets.DOCKERHUB_USER }}
-          password: ${{ secrets.DOCKERHUB_RO_TOKEN }}
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
       # CVEs (nur HIGH/CRITICAL mit Fix) + Empfehlungen für ein besseres Base Image.
       # exit-code=true lässt den Job rot werden -> GitHub-Mail an den Workflow-Besitzer.
