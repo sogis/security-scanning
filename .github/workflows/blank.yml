@@ -1,0 +1,9 @@
+name: schedule-test
+on:
+  schedule:
+    - cron: "*/05 * * * *"
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: date -u
