@@ -15,7 +15,7 @@ jobs:
     outputs:
       images: ${{ steps.read.outputs.images }}
     steps:
-      - uses: actions/checkout@REPLACE_WITH_SHA # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - id: read
@@ -30,14 +30,14 @@ jobs:
       matrix:
         image: ${{ fromJson(needs.inventory.outputs.images) }}
     steps:
-      - uses: docker/login-action@REPLACE_WITH_SHA # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
       # CVEs (nur HIGH/CRITICAL mit Fix) + Empfehlungen für ein besseres Base Image.
       # exit-code=true lässt den Job rot werden -> GitHub-Mail an den Workflow-Besitzer.
-      - uses: docker/scout-action@REPLACE_WITH_SHA # v1
+      - uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
         with:
           command: cves,recommendations
           image: registry://${{ matrix.image.ref }}
