@@ -2,7 +2,7 @@ name: daily-scout
 
 on:
   schedule:
-    - cron: "03 10 * * *"
+    - cron: "*/05 * * * *"
   workflow_dispatch:
 
 permissions:
