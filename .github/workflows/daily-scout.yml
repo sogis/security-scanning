@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   inventory:
@@ -37,7 +38,8 @@ jobs:
 
       # CVEs (nur HIGH/CRITICAL mit Fix) + Empfehlungen für ein besseres Base Image.
       # exit-code=true lässt den Job rot werden -> GitHub-Mail an den Workflow-Besitzer.
-      - uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
+      - id: scout
+        uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
         with:
           command: cves,recommendations
           image: registry://${{ matrix.image.ref }}
@@ -45,3 +47,21 @@ jobs:
           only-fixed: true
           exit-code: true
           summary: true
+      - name: Issue bei Funden
+        if: failure() && steps.scout.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.image.ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="[scout] ${IMAGE}"
+          gh label create vuln-scan --color B60205 --force >/dev/null
+          existing=$(gh issue list --label vuln-scan --state open --limit 200 \
+            --json number,title | jq -r --arg t "$title" '.[] | select(.title==$t) | .number' | head -n1)
+          body="Docker Scout meldet HIGH/CRITICAL-Findings mit Fix für \`${IMAGE}\`. Details: ${RUN_URL}"
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --label vuln-scan --body "$body"
+          fi
